@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON CLASH</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #151b25;
+  font-family: Arial;
+}
+#game { width: 100vw; height: 100vh; }
+#title {
+  position: absolute;
+  top: 15px;
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 26px;
+  font-weight: bold;
+}
+#controls {
+  position: absolute;
+  bottom: 25px;
+  left: 20px;
+  display: grid;
+  grid-template-columns: repeat(3,55px);
+  gap: 5px;
+}
+button {
+  width: 55px;
+  height: 55px;
+  background: #27364b;
+  color: white;
+  border: 1px solid white;
+  border-radius: 10px;
+  font-size: 22px;
+  touch-action: none;
+}
+#up { grid-column: 2; }
+#left { grid-column: 1; }
+#down { grid-column: 2; }
+#right { grid-column: 3; }
+</style>
+</head>
+<body>
+<div id="title">IRON CLASH</div>
+<div id="game"></div>
+<div id="controls">
+<button id="up">▲</button>
+<button id="left">◀</button>
+<button id="down">▼</button>
+<button id="right">▶</button>
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8999a8);
+
+const camera = new THREE.PerspectiveCamera(
+70, innerWidth/innerHeight, 0.1, 1000
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+document.getElementById("game").appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,2));
+
+const light = new THREE.DirectionalLight(0xffffff,2);
+light.position.set(10,20,10);
+scene.add(light);
+
+const ground = new THREE.Mesh(
+new THREE.PlaneGeometry(100,100),
+new THREE.MeshStandardMaterial({color:0x52665b})
+);
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+
+const player = new THREE.Group();
+
+const body = new THREE.Mesh(
+new THREE.BoxGeometry(0.8,1.3,0.5),
+new THREE.MeshStandardMaterial({color:0x252b38})
+);
+body.position.y=1;
+player.add(body);
+
+const head = new THREE.Mesh(
+new THREE.SphereGeometry(0.3,24,24),
+new THREE.MeshStandardMaterial({color:0xd5a17c})
+);
+head.position.y=1.9;
+player.add(head);
+
+scene.add(player);
+
+camera.position.set(0,5,9);
+camera.lookAt(0,1,0);
+
+const keys={};
+const directions={
+up:"w",down:"s",left:"a",right:"d"
+};
+
+for(const [id,key] of Object.entries(directions)){
+const btn=document.getElementById(id);
+btn.addEventListener("pointerdown",e=>{
+e.preventDefault();keys[key]=true;
+});
+const release=()=>keys[key]=false;
+btn.addEventListener("pointerup",release);
+btn.addEventListener("pointerleave",release);
+btn.addEventListener("pointercancel",release);
+}
+
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+function animate(){
+requestAnimationFrame(animate);
+
+if(keys.w||keys.arrowup) player.position.z-=0.12;
+if(keys.s||keys.arrowdown) player.position.z+=0.12;
+if(keys.a||keys.arrowleft) player.position.x-=0.12;
+if(keys.d||keys.arrowright) player.position.x+=0.12;
+
+camera.position.x+=(player.position.x-camera.position.x)*0.06;
+camera.position.z+=(player.position.z+9-camera.position.z)*0.06;
+camera.lookAt(player.position.x,1,player.position.z);
+
+renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
